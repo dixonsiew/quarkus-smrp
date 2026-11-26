@@ -9,9 +9,10 @@ import org.smrp.controllers.soap.models.SoapCCNEnvelope;
 import org.smrp.controllers.soap.models.SoapContinentEnvelope;
 
 import io.smallrye.mutiny.Uni;
+import io.vertx.core.buffer.Buffer;
+import io.vertx.core.http.PoolOptions;
 import io.vertx.ext.web.client.WebClientOptions;
 import io.vertx.mutiny.core.Vertx;
-import io.vertx.mutiny.core.buffer.Buffer;
 import io.vertx.mutiny.ext.web.client.HttpResponse;
 import io.vertx.mutiny.ext.web.client.WebClient;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -28,13 +29,15 @@ public class SoapService {
     private final JAXBContext contextContinent;
 
     public SoapService(Vertx vertx) {
+        PoolOptions poolOptions = new PoolOptions()
+            .setHttp1MaxSize(50)
+            .setHttp2MaxSize(50)
+            .setCleanerPeriod(5);
         WebClientOptions options = new WebClientOptions()
-                .setKeepAlive(true)
-                .setIdleTimeout(30)
-                .setPoolCleanerPeriod(5)
-                .setMaxPoolSize(50)
-                .setConnectTimeout(10000);
-        this.webClient = WebClient.create(vertx, options);
+            .setKeepAlive(true)
+            .setIdleTimeout(30)
+            .setConnectTimeout(10000);
+        this.webClient = WebClient.create(vertx, options, poolOptions);
         try {
             this.contextCCN = JAXBContext.newInstance(SoapCCNEnvelope.class);
             this.contextContinent = JAXBContext.newInstance(SoapContinentEnvelope.class);

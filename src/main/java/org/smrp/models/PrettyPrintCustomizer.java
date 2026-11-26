@@ -1,18 +1,16 @@
 package org.smrp.models;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-
-import io.quarkus.jackson.ObjectMapperCustomizer;
+import io.quarkus.jackson.JsonMapperBuilderCustomizer;
 import jakarta.inject.Singleton;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.json.JsonMapper.Builder;
 
 
 @Singleton 
-public class PrettyPrintCustomizer implements ObjectMapperCustomizer {
-    
+public class PrettyPrintCustomizer implements JsonMapperBuilderCustomizer {
+
     @Override
-    public void customize(ObjectMapper mapper) {
-        // Enables pretty printing for all serialized responses
-        mapper.enable(SerializationFeature.INDENT_OUTPUT);
+    public void customize(Builder builder) {
+        builder.enable(SerializationFeature.INDENT_OUTPUT);
     }
 }
