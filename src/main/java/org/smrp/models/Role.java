@@ -1,6 +1,10 @@
 package org.smrp.models;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 import io.vertx.mutiny.sqlclient.Row;
+import io.vertx.mutiny.sqlclient.RowSet;
 
 
 public class Role {
@@ -13,6 +17,10 @@ public class Role {
         role.setId(row.getLong("id"));
         role.setName(row.getString("name"));
         return role;
+    }
+
+    public static List<Role> fromRowSet(RowSet<Row> rows) {
+        return rows.stream().map(Role::fromRow).collect(Collectors.toList());
     }
     
     public Long getId() {

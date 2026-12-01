@@ -53,7 +53,7 @@ public class UserService {
         q = String.format(q, sortBy, sortDir);
         Uni<List<User>> uni = reactivePool.preparedQuery(q)
                 .execute(Tuple.of(offset, limit))
-                .map(rows -> rows.stream().map(User::fromRow).collect(Collectors.toList()));
+                .map(User::fromRowSet);
         return uni.onItem().transformToMulti(list -> Multi.createFrom().iterable(list))
                 .onItem().transformToUniAndMerge(user -> setRole(user))
                 .collect().asList();
@@ -82,7 +82,7 @@ public class UserService {
         q = String.format(q, sortBy, sortDir);
         Uni<List<User>> uni = reactivePool.preparedQuery(q)
                 .execute(Tuple.of(keyword, keyword, keyword, offset, limit))
-                .map(rows -> rows.stream().map(User::fromRow).collect(Collectors.toList()));
+                .map(User::fromRowSet);
         return uni.onItem().transformToMulti(list -> Multi.createFrom().iterable(list))
                 .onItem().transformToUniAndMerge(user -> setRole(user))
                 .collect().asList();
@@ -174,7 +174,7 @@ public class UserService {
     private Uni<User> setRole(User o) {
         Uni<List<Role>> lx = reactivePool.preparedQuery("select r.id, r.name from app_user_roles aur inner join role r on aur.roles_id = r.id where aur.app_user_id = $1")
                 .execute(Tuple.of(o.getId()))
-                .map(rows -> rows.stream().map(Role::fromRow).collect(Collectors.toList()));
+                .map(Role::fromRowSet);
         return lx.map(items -> {
             o.setRoles(items);
             return o;

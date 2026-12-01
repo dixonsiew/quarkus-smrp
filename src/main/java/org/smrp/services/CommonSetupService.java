@@ -8,7 +8,6 @@ import io.vertx.mutiny.sqlclient.Tuple;
 import jakarta.enterprise.context.ApplicationScoped;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 import org.smrp.models.CommonSetup;
 
@@ -47,12 +46,12 @@ public class CommonSetupService {
             q = String.format(q, table, sortBy, sortDir);
             return reactivePool.preparedQuery(q)
                     .execute(Tuple.of(offset, limit))
-                    .map(rows -> rows.stream().map(CommonSetup::fromRow).collect(Collectors.toList()));
+                    .map(CommonSetup::fromRowSet);
         } else {
             String q = "select t.id, t.code, t.desc, t.ref, t.created_by, t.created_date, t.modified_by, t.modified_date, t.deleted, t.deleted_by, t.deleted_date from %s t where t.desc <> '' and t.deleted is not true order by t.code";
             q = String.format(q, table);
             return reactivePool.query(q).execute()
-                    .map(rows -> rows.stream().map(CommonSetup::fromRow).collect(Collectors.toList()));
+                    .map(CommonSetup::fromRowSet);
         }
     }
 
@@ -69,7 +68,7 @@ public class CommonSetupService {
         q = String.format(q, table, sortBy, sortDir);
         return reactivePool.preparedQuery(q)
                 .execute(Tuple.of(keyword, keyword, keyword, offset, limit))
-                .map(rows -> rows.stream().map(CommonSetup::fromRow).collect(Collectors.toList()));
+                .map(CommonSetup::fromRowSet);
     }
 
     public Uni<Long> countByKeyword(String keyword, String table) {
