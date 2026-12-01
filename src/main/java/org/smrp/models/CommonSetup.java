@@ -1,8 +1,13 @@
 package org.smrp.models;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+
 import io.vertx.mutiny.sqlclient.Row;
+import io.vertx.mutiny.sqlclient.RowSet;
+
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 
 public class CommonSetup {
@@ -45,6 +50,14 @@ public class CommonSetup {
         commonSetup.setDeletedBy(row.getLong("deleted_by"));
         commonSetup.setDeletedDate(row.getLocalDateTime("deleted_date"));
         return commonSetup;
+    }
+
+    public static List<CommonSetup> fromRows(RowSet<Row> rows) {
+        List<CommonSetup> result = new ArrayList<>(rows.size());
+        for (Row row : rows) {
+            result.add(fromRow(row));
+        }
+        return result;
     }
     
     public long getId() {

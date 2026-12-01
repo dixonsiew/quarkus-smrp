@@ -15,6 +15,7 @@ import org.eclipse.microprofile.reactive.messaging.Emitter;
 import io.quarkus.logging.Log;
 import io.vertx.mutiny.core.Vertx;
 import io.vertx.mutiny.ext.web.client.WebClient;
+import io.vertx.core.http.PoolOptions;
 import io.vertx.core.json.JsonObject;
 import io.vertx.ext.web.client.WebClientOptions;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -26,10 +27,12 @@ public class MainJob {
     private final Emitter<String> quoteRequestEmitter;
 
     public MainJob(Vertx vertx, @Channel("quote-requests-quarkus") Emitter<String> quoteRequestEmitter) {
+        PoolOptions poolOptions = new PoolOptions()
+            .setHttp1MaxSize(50)
+            .setHttp2MaxSize(50);
         WebClientOptions options = new WebClientOptions()
-            .setMaxPoolSize(50)
             .setConnectTimeout(5000);
-        this.webClient = WebClient.create(vertx, options);
+        this.webClient = WebClient.create(vertx, options, poolOptions);
         this.quoteRequestEmitter = quoteRequestEmitter;
     }
 

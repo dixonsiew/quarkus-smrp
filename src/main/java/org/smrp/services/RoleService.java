@@ -7,7 +7,6 @@ import io.vertx.mutiny.sqlclient.Tuple;
 import jakarta.enterprise.context.ApplicationScoped;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 import org.smrp.models.Role;
 
@@ -25,7 +24,7 @@ public class RoleService {
         String q = "select id, name from role order by %s %s";
         q = String.format(q, sortBy, sortDir);
         return reactivePool.query(q).execute()
-                .map(rows -> rows.stream().map(Role::fromRow).collect(Collectors.toList()));
+                .map(Role::fromRows);
     }
 
     public Uni<Role> findById(Long id) {

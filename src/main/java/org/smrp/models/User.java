@@ -1,8 +1,12 @@
 package org.smrp.models;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+
 import io.vertx.mutiny.sqlclient.Row;
+import io.vertx.mutiny.sqlclient.RowSet;
+
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 
@@ -35,6 +39,14 @@ public class User {
         user.setPassword(row.getString("password"));
         user.setLastLogin(row.getLocalDateTime("last_login"));
         return user;
+    }
+
+    public static List<User> fromRows(RowSet<Row> rows) {
+        List<User> result = new ArrayList<>(rows.size());
+        for (Row row : rows) {
+            result.add(fromRow(row));
+        }
+        return result;
     }
     
     public Long getId() {
