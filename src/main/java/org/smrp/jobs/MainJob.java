@@ -1,7 +1,15 @@
 package org.smrp.jobs;
 
+import io.quarkus.logging.Log;
 import io.quarkus.scheduler.Scheduled;
+
 import io.smallrye.mutiny.Uni;
+
+import io.vertx.mutiny.core.Vertx;
+import io.vertx.mutiny.ext.web.client.WebClient;
+import io.vertx.core.http.PoolOptions;
+import io.vertx.core.json.JsonObject;
+import io.vertx.ext.web.client.WebClientOptions;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -9,16 +17,11 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 
+import jakarta.enterprise.context.ApplicationScoped;
+
 import org.eclipse.microprofile.reactive.messaging.Channel;
 import org.eclipse.microprofile.reactive.messaging.Emitter;
 
-import io.quarkus.logging.Log;
-import io.vertx.mutiny.core.Vertx;
-import io.vertx.mutiny.ext.web.client.WebClient;
-import io.vertx.core.http.PoolOptions;
-import io.vertx.core.json.JsonObject;
-import io.vertx.ext.web.client.WebClientOptions;
-import jakarta.enterprise.context.ApplicationScoped;
 
 @ApplicationScoped
 public class MainJob {
