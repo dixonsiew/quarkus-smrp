@@ -1,7 +1,14 @@
 package org.smrp.jobs;
 
+import io.quarkus.logging.Log;
 import io.quarkus.scheduler.Scheduled;
+
 import io.smallrye.mutiny.Uni;
+
+import io.vertx.core.json.JsonObject;
+import io.vertx.ext.web.client.WebClientOptions;
+import io.vertx.mutiny.core.Vertx;
+import io.vertx.mutiny.ext.web.client.WebClient;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -9,15 +16,11 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 
+import jakarta.enterprise.context.ApplicationScoped;
+
 import org.eclipse.microprofile.reactive.messaging.Channel;
 import org.eclipse.microprofile.reactive.messaging.Emitter;
 
-import io.quarkus.logging.Log;
-import io.vertx.mutiny.core.Vertx;
-import io.vertx.mutiny.ext.web.client.WebClient;
-import io.vertx.core.json.JsonObject;
-import io.vertx.ext.web.client.WebClientOptions;
-import jakarta.enterprise.context.ApplicationScoped;
 
 @ApplicationScoped
 public class MainJob {
@@ -33,14 +36,14 @@ public class MainJob {
         this.quoteRequestEmitter = quoteRequestEmitter;
     }
 
-    @Scheduled(every = "10s", delayed = "5s")
+    @Scheduled(every = "10s")
     void executeEveryTenSeconds() {
         UUID uuid = UUID.randomUUID();
         Log.infof("Sending quote request with UUID: %s", uuid.toString());
         quoteRequestEmitter.send(uuid.toString()); 
     }
 
-    @Scheduled(every = "60s", delayed = "5s")
+    @Scheduled(every = "60s")
     void executeEverySixtySeconds() {
         Log.infof("Simple Job every 60 seconds: %s", new SimpleDateFormat("dd/M/yyyy hh:mm:ss").format(new Date()));
         Map<String, Object> m = new LinkedHashMap<>();
