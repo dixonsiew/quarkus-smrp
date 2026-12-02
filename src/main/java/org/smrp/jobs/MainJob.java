@@ -33,14 +33,14 @@ public class MainJob {
         this.quoteRequestEmitter = quoteRequestEmitter;
     }
 
-    @Scheduled(every = "10s")
+    @Scheduled(every = "10s", delayed = "5s")
     void executeEveryTenSeconds() {
         UUID uuid = UUID.randomUUID();
         Log.infof("Sending quote request with UUID: %s", uuid.toString());
         quoteRequestEmitter.send(uuid.toString()); 
     }
 
-    @Scheduled(every = "60s")
+    @Scheduled(every = "60s", delayed = "5s")
     void executeEverySixtySeconds() {
         Log.infof("Simple Job every 60 seconds: %s", new SimpleDateFormat("dd/M/yyyy hh:mm:ss").format(new Date()));
         Map<String, Object> m = new LinkedHashMap<>();
