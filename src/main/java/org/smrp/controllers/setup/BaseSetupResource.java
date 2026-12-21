@@ -9,10 +9,11 @@ import org.smrp.dtos.KeywordDto;
 import org.smrp.models.CommonSetup;
 import org.smrp.models.Pager;
 import org.smrp.services.CommonSetupService;
+import org.smrp.services.UserService;
 
 import io.quarkus.security.identity.SecurityIdentity;
 import io.smallrye.mutiny.Uni;
-
+import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.core.Response;
@@ -23,6 +24,9 @@ public abstract class BaseSetupResource {
     private final SecurityIdentity securityIdentity;
     private final CommonSetupService commonSetupService;
     private final String table;
+
+    @Inject
+    UserService userService;
 
     public BaseSetupResource(SecurityIdentity securityIdentity, CommonSetupService commonSetupService, String table) {
         this.securityIdentity = securityIdentity;
@@ -103,53 +107,70 @@ public abstract class BaseSetupResource {
     }
 
     public Uni<Response> create(@Valid CommonSetupDto data) {
-        Long userId = (Long) securityIdentity.getAttribute("id");
-        CommonSetup o = new CommonSetup();
-        o.setCode(data.code());
-        o.setDesc(data.desc());
-        o.setRef(data.ref());
-        o.setCreatedBy(userId);
-        return commonSetupService.save(o, table).flatMap(x -> {
-            HashMap<String, Object> mx = new HashMap<>();
-            mx.put("success", 1);
-            return Uni.createFrom().item(Response.ok(mx).build());
-        });
+        String username = securityIdentity.getPrincipal().getName();
+        return userService.findByUsername(username)
+            .flatMap(user -> {
+                Long userId = user.getId();
+                CommonSetup o = new CommonSetup();
+                o.setCode(data.code());
+                o.setDesc(data.desc());
+                o.setRef(data.ref());
+                o.setCreatedBy(userId);
+                return commonSetupService.save(o, table)
+                    .flatMap(x -> {
+                        HashMap<String, Object> mx = new HashMap<>();
+                        mx.put("success", 1);
+                        return Uni.createFrom().item(Response.ok(mx).build());
+                    });
+            });
     }
 
     public Uni<CommonSetup> edit(Long id) {
-        return commonSetupService.findById(id, table).flatMap(item -> {
-            if (item == null) {
-                return Uni.createFrom().failure(new NotFoundException("Record not found"));
-            }
-            return Uni.createFrom().item(item);
-        });
+        return commonSetupService.findById(id, table)
+            .flatMap(item -> {
+                if (item == null) {
+                    return Uni.createFrom().failure(new NotFoundException("Record not found"));
+                }
+                return Uni.createFrom().item(item);
+            });
     }
 
     public Uni<Response> update(Long id, @Valid CommonSetupDto data) {
-        Long userId = (Long) securityIdentity.getAttribute("id");
-        return commonSetupService.findById(id, table).flatMap(item -> {
-            if (item == null) {
-                return Uni.createFrom().failure(new NotFoundException("Record not found"));
-            }
+        String username = securityIdentity.getPrincipal().getName();
+        return userService.findByUsername(username)
+            .flatMap(user -> {
+                Long userId = user.getId();
+                return commonSetupService.findById(id, table)
+                    .flatMap(item -> {
+                        if (item == null) {
+                            return Uni.createFrom().failure(new NotFoundException("Record not found"));
+                        }
 
-            item.setCode(data.code());
-            item.setDesc(data.desc());
-            item.setRef(data.ref());
-            item.setModifiedBy(userId);
-            return commonSetupService.update(item, table).flatMap(x -> {
-                HashMap<String, Object> mx = new HashMap<>();
-                mx.put("success", 1);
-                return Uni.createFrom().item(Response.ok(mx).build());
+                        item.setCode(data.code());
+                        item.setDesc(data.desc());
+                        item.setRef(data.ref());
+                        item.setModifiedBy(userId);
+                        return commonSetupService.update(item, table)
+                            .flatMap(x -> {
+                                HashMap<String, Object> mx = new HashMap<>();
+                                mx.put("success", 1);
+                                return Uni.createFrom().item(Response.ok(mx).build());
+                            });
+                    });
             });
-        });
     }
 
     public Uni<Response> delete(Long id) {
-        Long userId = (Long) securityIdentity.getAttribute("id");
-        return commonSetupService.deleteById(id, userId, table).flatMap(x -> {
-            HashMap<String, Object> mx = new HashMap<>();
-            mx.put("success", 1);
-            return Uni.createFrom().item(Response.ok(mx).build());
-        });
+        String username = securityIdentity.getPrincipal().getName();
+        return userService.findByUsername(username)
+            .flatMap(user -> {
+                Long userId = user.getId();
+                return commonSetupService.deleteById(id, userId, table)
+                    .flatMap(x -> {
+                        HashMap<String, Object> mx = new HashMap<>();
+                        mx.put("success", 1);
+                        return Uni.createFrom().item(Response.ok(mx).build());
+                    });
+            });
     }
 }

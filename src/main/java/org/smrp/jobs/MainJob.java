@@ -48,9 +48,9 @@ public class MainJob {
         Log.infof("Simple Job every 60 seconds: %s", new SimpleDateFormat("dd/M/yyyy hh:mm:ss").format(new Date()));
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("username", "admin");
-        m.put("password", "admin123");
+        m.put("password", "admin");
 
-        Uni<Map<String, Object>> data = webClient.postAbs("http://localhost:8300/smrp/o/token")
+        Uni<Map<String, Object>> data = webClient.postAbs("http://localhost:8300/smrp/o/keycloak/token")
             .sendJson(m)
             .map(res -> {
                 if (res.statusCode() == 200) {

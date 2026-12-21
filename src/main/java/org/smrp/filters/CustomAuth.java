@@ -3,6 +3,7 @@ package org.smrp.filters;
 import java.util.Collections;
 import java.util.Set;
 
+import org.eclipse.microprofile.jwt.JsonWebToken;
 import org.smrp.services.TokenService;
 
 import io.jsonwebtoken.Claims;
@@ -23,10 +24,10 @@ import jakarta.enterprise.context.ApplicationScoped;
 @ApplicationScoped
 public class CustomAuth implements HttpAuthenticationMechanism {
 
-    private final TokenService tokenService;
+    private final JsonWebToken jwt;
 
-    public CustomAuth(TokenService tokenService) {
-        this.tokenService = tokenService;
+    public CustomAuth(JsonWebToken jwt) {
+        this.jwt = jwt;
     }
     
     @Override
@@ -60,13 +61,13 @@ public class CustomAuth implements HttpAuthenticationMechanism {
             }
         }
 
-        String tokenStr = token.trim();
-        Claims claims = tokenService.decodeToken(tokenStr);
-        String sub = claims.getSubject();
-        String username = (String) claims.get("username");
+        String username = jwt.getName();
+        if (username == null || "".equals(username)) {
+            return Uni.createFrom().nullItem();
+        }
+        
         SecurityIdentity identity = QuarkusSecurityIdentity.builder()
                 .setPrincipal(new QuarkusPrincipal(username))
-                .addAttribute("id", Long.valueOf(sub))
                 .build();
         return Uni.createFrom().item(identity);
     }

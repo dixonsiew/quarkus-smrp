@@ -1,0 +1,48 @@
+POST http://localhost:8080/realms/myrealm/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password
+&client_id=smrp
+&client_secret=Qua5UPAHQLPehHXPvFv3sC4AGkFZpa6wgvmQlkvbZshHUIgU5DxvkRtgSuAhm80I3dJlt60xpfZJ3jSedRYOou
+&username=admin
+&password=admin
+
+###
+
+POST http://localhost:8080/realms/myrealm/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=refresh_token
+&client_id=smrp
+&client_secret=Qua5UPAHQLPehHXPvFv3sC4AGkFZpa6wgvmQlkvbZshHUIgU5DxvkRtgSuAhm80I3dJlt60xpfZJ3jSedRYOou
+&refresh_token=eyJhbGciOiJIUzUxMiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICIwMjc5YWQ5Yi0yYWVlLTRjMmQtODBkZS1mNjRlZDJhY2ZmMjMifQ.eyJleHAiOjE3OTc0MzM5MDEsImlhdCI6MTc5NzQzMjEwMSwianRpIjoiODY5NDVlOGYtNmJjMi0zZTMwLWU4N2ItNTI2OTFiYTY5NzRmIiwiaXNzIjoiaHR0cDovL2xvY2FsaG9zdDo4MDgwL3JlYWxtcy9teXJlYWxtIiwiYXVkIjoiaHR0cDovL2xvY2FsaG9zdDo4MDgwL3JlYWxtcy9teXJlYWxtIiwic3ViIjoiNzhkMTQ2NDYtZTE1MC00MjRkLWFhZTgtY2Q4YjdiYTNjYTRmIiwidHlwIjoiUmVmcmVzaCIsImF6cCI6InNtcnAiLCJzaWQiOiJERFQzQ0dFZ0llYWVFQzdTZWZhS2RaT2kiLCJzY29wZSI6ImFjciB3ZWItb3JpZ2lucyByb2xlcyBwcm9maWxlIGJhc2ljIGVtYWlsIiwiYXVkX3giOlsiZGVtbyIsImFjY291bnQiXSwicHJvdiI6ImRlZmF1bHQifQ.7k-WBBwf-XTdZtdCJ0MF0dTDTdyKXdZU0WpzuJ_0hQEbLKTTL71M3pturolOZd-H8qhhJgmNIwZL6Tlvad196w
+
+###
+
+# @name syncToken
+
+POST http://localhost:8080/realms/myrealm/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=client_credentials
+&client_id=smrp-sync
+&client_secret=inC6yWJqpfrrPtPBX0reKZFLpdkMh9NSdyV2i9tt2h17ImKsguvskRel1chRRhpIOJFDnD6OIKaumQLzMSuEoV
+
+###
+
+@token = {{syncToken.response.body.access_token}}
+
+###
+
+POST http://localhost:8080/admin/realms/myrealm/users
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "username": "admin888",
+  "email": "admin888@example.com",
+  "enabled": true,
+  "emailVerified": true
+}
+
+###
