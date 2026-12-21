@@ -109,47 +109,52 @@ public abstract class BaseSetupResource {
         o.setDesc(data.desc());
         o.setRef(data.ref());
         o.setCreatedBy(userId);
-        return commonSetupService.save(o, table).flatMap(x -> {
-            HashMap<String, Object> mx = new HashMap<>();
-            mx.put("success", 1);
-            return Uni.createFrom().item(Response.ok(mx).build());
-        });
-    }
-
-    public Uni<CommonSetup> edit(Long id) {
-        return commonSetupService.findById(id, table).flatMap(item -> {
-            if (item == null) {
-                return Uni.createFrom().failure(new NotFoundException("Record not found"));
-            }
-            return Uni.createFrom().item(item);
-        });
-    }
-
-    public Uni<Response> update(Long id, @Valid CommonSetupDto data) {
-        Long userId = (Long) securityIdentity.getAttribute("id");
-        return commonSetupService.findById(id, table).flatMap(item -> {
-            if (item == null) {
-                return Uni.createFrom().failure(new NotFoundException("Record not found"));
-            }
-
-            item.setCode(data.code());
-            item.setDesc(data.desc());
-            item.setRef(data.ref());
-            item.setModifiedBy(userId);
-            return commonSetupService.update(item, table).flatMap(x -> {
+        return commonSetupService.save(o, table)
+            .flatMap(x -> {
                 HashMap<String, Object> mx = new HashMap<>();
                 mx.put("success", 1);
                 return Uni.createFrom().item(Response.ok(mx).build());
             });
-        });
+    }
+
+    public Uni<CommonSetup> edit(Long id) {
+        return commonSetupService.findById(id, table)
+            .flatMap(item -> {
+                if (item == null) {
+                    return Uni.createFrom().failure(new NotFoundException("Record not found"));
+                }
+                return Uni.createFrom().item(item);
+            });
+    }
+
+    public Uni<Response> update(Long id, @Valid CommonSetupDto data) {
+        Long userId = (Long) securityIdentity.getAttribute("id");
+        return commonSetupService.findById(id, table)
+            .flatMap(item -> {
+                if (item == null) {
+                    return Uni.createFrom().failure(new NotFoundException("Record not found"));
+                }
+
+                item.setCode(data.code());
+                item.setDesc(data.desc());
+                item.setRef(data.ref());
+                item.setModifiedBy(userId);
+                return commonSetupService.update(item, table)
+                    .flatMap(x -> {
+                        HashMap<String, Object> mx = new HashMap<>();
+                        mx.put("success", 1);
+                        return Uni.createFrom().item(Response.ok(mx).build());
+                    });
+            });
     }
 
     public Uni<Response> delete(Long id) {
         Long userId = (Long) securityIdentity.getAttribute("id");
-        return commonSetupService.deleteById(id, userId, table).flatMap(x -> {
-            HashMap<String, Object> mx = new HashMap<>();
-            mx.put("success", 1);
-            return Uni.createFrom().item(Response.ok(mx).build());
-        });
+        return commonSetupService.deleteById(id, userId, table)
+            .flatMap(x -> {
+                HashMap<String, Object> mx = new HashMap<>();
+                mx.put("success", 1);
+                return Uni.createFrom().item(Response.ok(mx).build());
+            });
     }
 }
