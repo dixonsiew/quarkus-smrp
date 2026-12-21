@@ -4,9 +4,7 @@ import java.util.Collections;
 import java.util.Set;
 
 import org.eclipse.microprofile.jwt.JsonWebToken;
-import org.smrp.services.TokenService;
 
-import io.jsonwebtoken.Claims;
 import io.netty.handler.codec.http.HttpHeaderNames;
 import io.quarkus.security.identity.IdentityProviderManager;
 import io.quarkus.security.identity.SecurityIdentity;

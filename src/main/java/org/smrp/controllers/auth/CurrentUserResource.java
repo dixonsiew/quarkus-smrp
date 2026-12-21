@@ -7,9 +7,9 @@ import java.util.LinkedHashMap;
 import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import org.smrp.dtos.ChangePasswordDto;
-import org.smrp.filters.Auth;
 import org.smrp.services.UserService;
 
+import io.quarkus.security.Authenticated;
 import io.quarkus.security.identity.SecurityIdentity;
 import io.smallrye.mutiny.Uni;
 
@@ -27,7 +27,7 @@ import jakarta.ws.rs.core.Response;
 @Tag(name = "Auth")
 @SecurityRequirement(name = "BearerAuth")
 @Path("/api")
-@Auth
+@Authenticated
 public class CurrentUserResource {
     
     private final SecurityIdentity securityIdentity;

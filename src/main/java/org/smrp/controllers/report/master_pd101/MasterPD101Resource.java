@@ -12,7 +12,6 @@ import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import org.smrp.Utils;
 import org.smrp.controllers.report.Master;
-import org.smrp.filters.Auth;
 import org.smrp.models.Pager;
 import org.smrp.services.ReportService;
 
@@ -20,6 +19,7 @@ import io.quarkus.mongodb.FindOptions;
 import io.quarkus.mongodb.reactive.ReactiveMongoClient;
 import io.quarkus.mongodb.reactive.ReactiveMongoCollection;
 import io.quarkus.mongodb.reactive.ReactiveMongoDatabase;
+import io.quarkus.security.Authenticated;
 import io.quarkus.security.identity.SecurityIdentity;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
@@ -40,7 +40,7 @@ import jakarta.ws.rs.core.Response;
 @Tag(name = "Report/MasterPD101")
 @SecurityRequirement(name = "BearerAuth")
 @Path("/api/master-pd101")
-@Auth
+@Authenticated
 public class MasterPD101Resource extends Master {
 
     private final String mongodbPrefix;

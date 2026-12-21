@@ -11,13 +11,13 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import org.smrp.Constants;
 import org.smrp.dtos.KeywordDto;
 import org.smrp.dtos.UserDto;
-import org.smrp.filters.Auth;
 import org.smrp.models.CommonSetup;
 import org.smrp.models.Pager;
 import org.smrp.models.User;
 import org.smrp.services.RoleService;
 import org.smrp.services.UserService;
 
+import io.quarkus.security.Authenticated;
 import io.smallrye.mutiny.Uni;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.BadRequestException;
@@ -38,7 +38,7 @@ import jakarta.ws.rs.core.Response;
 @Tag(name = "Setup/User")
 @SecurityRequirement(name = "BearerAuth")
 @Path("/api")
-@Auth
+@Authenticated
 public class UserResource {
     
     private final RoleService roleService;
