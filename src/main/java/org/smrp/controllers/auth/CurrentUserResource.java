@@ -42,19 +42,20 @@ public class CurrentUserResource {
     @Produces(MediaType.APPLICATION_JSON)
     public Uni<Response> userDetails() {
         String username = securityIdentity.getPrincipal().getName();
-        return userService.findByUsername(username).flatMap(user -> {
-            if (user == null) {
-                return Uni.createFrom().failure(new NotFoundException("User not found"));
-            }
+        return userService.findByUsername(username)
+            .flatMap(user -> {
+                if (user == null) {
+                    return Uni.createFrom().failure(new NotFoundException("User not found"));
+                }
 
-            Map<String, Object> mx = new LinkedHashMap<>();
-            mx.put("id", user.getId());
-            mx.put("username", user.getUsername());
-            mx.put("first_name", user.getFirstName());
-            mx.put("last_name", user.getLastName());
-            mx.put("roles", user.getRoles());
-            return Uni.createFrom().item(Response.ok(mx).build());
-        });
+                Map<String, Object> mx = new LinkedHashMap<>();
+                mx.put("id", user.getId());
+                mx.put("username", user.getUsername());
+                mx.put("first_name", user.getFirstName());
+                mx.put("last_name", user.getLastName());
+                mx.put("roles", user.getRoles());
+                return Uni.createFrom().item(Response.ok(mx).build());
+            });
     }
 
     @POST
@@ -66,17 +67,19 @@ public class CurrentUserResource {
         }
 
         String username = securityIdentity.getPrincipal().getName();
-        return userService.findByUsername(username).flatMap(user -> {
-            if (user == null) {
-                return Uni.createFrom().failure(new NotFoundException("User not found"));
-            }
+        return userService.findByUsername(username)
+            .flatMap(user -> {
+                if (user == null) {
+                    return Uni.createFrom().failure(new NotFoundException("User not found"));
+                }
 
-            user.setPassword(data.password());
-            return userService.updatePassword(user).flatMap(x -> {
-                HashMap<String, Object> mx = new HashMap<>();
-                mx.put("success", 1);
-                return Uni.createFrom().item(Response.ok(mx).build());
+                user.setPassword(data.password());
+                return userService.updatePassword(user)
+                    .flatMap(x -> {
+                        HashMap<String, Object> mx = new HashMap<>();
+                        mx.put("success", 1);
+                        return Uni.createFrom().item(Response.ok(mx).build());
+                    });
             });
-        });
     }
 }
