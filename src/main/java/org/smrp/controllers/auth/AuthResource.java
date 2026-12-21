@@ -48,32 +48,34 @@ public class AuthResource {
     @Produces(MediaType.APPLICATION_JSON)
     public Uni<Response> login(@Valid LoginDto data) {
         UnauthorizedException ex = new UnauthorizedException("Invalid Credentials");
-        return userService.findByUsername(data.username()).flatMap(user -> {
-            if (user == null) {
-                return Uni.createFrom().failure(ex);
-            }
+        return userService.findByUsername(data.username())
+            .flatMap(user -> {
+                if (user == null) {
+                    return Uni.createFrom().failure(ex);
+                }
 
-            boolean valid = userService.validateCredentials(user, data.password());
-            if (!valid) {
-                return Uni.createFrom().failure(ex);
-            }
+                boolean valid = userService.validateCredentials(user, data.password());
+                if (!valid) {
+                    return Uni.createFrom().failure(ex);
+                }
 
-            return userService.updateLastLogin(user.getId()).flatMap(x -> {
-                String token = tokenService.generateAccessToken(user);
-                String refreshToken = tokenService.generateRefreshToken(user);
+                return userService.updateLastLogin(user.getId())
+                    .flatMap(x -> {
+                        String token = tokenService.generateAccessToken(user);
+                        String refreshToken = tokenService.generateRefreshToken(user);
 
-                Map<String, String> mx = new LinkedHashMap<>();
-                mx.put("type", "bearer");
-                mx.put("token", token);
-                mx.put("refresh_token", refreshToken);
-                
-                NewCookie cookie = createCookie("token", token, "/", 30 * 24 * 60 * 60);
-                NewCookie refreshCookie = createCookie("refreshToken", refreshToken, "/smrp/o/refresh-token", 3650 * 24 * 60 * 60);
-                return Uni.createFrom().item(Response.ok(mx)
-                    .cookie(cookie, refreshCookie)
-                    .build());
+                        Map<String, String> mx = new LinkedHashMap<>();
+                        mx.put("type", "bearer");
+                        mx.put("token", token);
+                        mx.put("refresh_token", refreshToken);
+                        
+                        NewCookie cookie = createCookie("token", token, "/", 30 * 24 * 60 * 60);
+                        NewCookie refreshCookie = createCookie("refreshToken", refreshToken, "/smrp/o/refresh-token", 3650 * 24 * 60 * 60);
+                        return Uni.createFrom().item(Response.ok(mx)
+                            .cookie(cookie, refreshCookie)
+                            .build());
+                    });
             });
-        });
     }
 
     @POST
@@ -90,21 +92,22 @@ public class AuthResource {
             return Uni.createFrom().failure(ex);
         }
 
-        return tokenService.createAccessTokenFromRefreshToken(refreshToken).flatMap(md -> {
-            String token = (String) md.get("token");
-            String rtoken = (String) md.get("refreshToken");
-            
-            Map<String, String> mx = new LinkedHashMap<>();
-            mx.put("type", "bearer");
-            mx.put("token", token);
-            mx.put("refresh_token", rtoken);
-            
-            NewCookie cookie = createCookie("token", token, "/", 30 * 24 * 60 * 60);
-            NewCookie refreshCookie = createCookie("refreshToken", rtoken, "/smrp/o/refresh-token", 3650 * 24 * 60 * 60);
-            return Uni.createFrom().item(Response.ok(mx)
-                .cookie(cookie, refreshCookie)
-                .build());
-        });
+        return tokenService.createAccessTokenFromRefreshToken(refreshToken)
+            .flatMap(md -> {
+                String token = (String) md.get("token");
+                String rtoken = (String) md.get("refreshToken");
+                
+                Map<String, String> mx = new LinkedHashMap<>();
+                mx.put("type", "bearer");
+                mx.put("token", token);
+                mx.put("refresh_token", rtoken);
+                
+                NewCookie cookie = createCookie("token", token, "/", 30 * 24 * 60 * 60);
+                NewCookie refreshCookie = createCookie("refreshToken", rtoken, "/smrp/o/refresh-token", 3650 * 24 * 60 * 60);
+                return Uni.createFrom().item(Response.ok(mx)
+                    .cookie(cookie, refreshCookie)
+                    .build());
+            });
     }
 
     private NewCookie createCookie(String name, String value, String path, int maxAge) {
