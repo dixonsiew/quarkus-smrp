@@ -59,7 +59,13 @@ public class CustomAuth implements HttpAuthenticationMechanism {
             }
         }
 
-        String username = jwt.getName();
+        String username = "";
+        try {
+            username = jwt.getName();
+        } catch (Exception e) {
+            
+        }
+
         if (username == null || "".equals(username)) {
             return Uni.createFrom().nullItem();
         }

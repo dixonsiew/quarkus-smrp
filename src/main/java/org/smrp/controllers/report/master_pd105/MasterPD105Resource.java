@@ -10,8 +10,10 @@ import org.bson.types.ObjectId;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
+
 import org.smrp.Utils;
 import org.smrp.controllers.report.Master;
+import org.smrp.filters.Auth;
 import org.smrp.models.Pager;
 import org.smrp.services.ReportService;
 
@@ -19,11 +21,12 @@ import io.quarkus.mongodb.FindOptions;
 import io.quarkus.mongodb.reactive.ReactiveMongoClient;
 import io.quarkus.mongodb.reactive.ReactiveMongoCollection;
 import io.quarkus.mongodb.reactive.ReactiveMongoDatabase;
-import io.quarkus.security.Authenticated;
 import io.quarkus.security.identity.SecurityIdentity;
+
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
 import io.smallrye.mutiny.infrastructure.Infrastructure;
+
 import jakarta.inject.Inject;
 import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.GET;
@@ -40,7 +43,7 @@ import jakarta.ws.rs.core.Response;
 @Tag(name = "Report/MasterPD105")
 @SecurityRequirement(name = "BearerAuth")
 @Path("/api/master-pd105")
-@Authenticated
+@Auth
 public class MasterPD105Resource extends Master {
 
     private final String mongodbPrefix;

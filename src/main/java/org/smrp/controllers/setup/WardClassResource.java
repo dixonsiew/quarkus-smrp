@@ -10,11 +10,9 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 import org.smrp.dtos.CommonSetupDto;
 import org.smrp.dtos.KeywordDto;
+import org.smrp.filters.Auth;
 import org.smrp.models.CommonSetup;
-import org.smrp.services.CommonSetupService;
 
-import io.quarkus.security.Authenticated;
-import io.quarkus.security.identity.SecurityIdentity;
 import io.smallrye.mutiny.Uni;
 
 import jakarta.validation.Valid;
@@ -34,11 +32,11 @@ import jakarta.ws.rs.core.Response;
 @Tag(name = "Setup/WardClass")
 @SecurityRequirement(name = "BearerAuth")
 @Path("/api")
-@Authenticated
+@Auth
 public class WardClassResource extends BaseSetupResource {
     
-    public WardClassResource(CommonSetupService commonSetupService, SecurityIdentity securityIdentity) {
-        super(securityIdentity, commonSetupService, "ward_class");
+    public WardClassResource() {
+        super("ward_class");
     }
 
     @GET 

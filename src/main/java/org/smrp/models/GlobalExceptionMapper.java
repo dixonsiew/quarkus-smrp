@@ -41,7 +41,8 @@ public class GlobalExceptionMapper {
 
     @ServerExceptionMapper
     public Response handleUnauthorizedException(UnauthorizedException exception) {
-        ErrorResponse error = new ErrorResponse(Response.Status.UNAUTHORIZED.getStatusCode(), exception.getMessage());
+        String ms = exception.getMessage() == null ? "Unauthorized" : exception.getMessage();
+        ErrorResponse error = new ErrorResponse(Response.Status.UNAUTHORIZED.getStatusCode(), ms);
         
         return Response.status(Response.Status.UNAUTHORIZED)
                 .entity(error)
