@@ -48,7 +48,6 @@ public class CurrentUserResource {
             return Uni.createFrom().failure(new UnauthorizedException("Unauthorized"));
         }
 
-        System.out.println("----" + securityIdentity.getPrincipal().getName());
         String username = securityIdentity.getPrincipal().getName();
         return userService.findByUsername(username)
             .flatMap(user -> {
