@@ -11,6 +11,7 @@ import org.smrp.dtos.ChangePasswordDto;
 import org.smrp.filters.Auth;
 import org.smrp.services.UserService;
 
+import io.quarkus.security.UnauthorizedException;
 import io.quarkus.security.identity.SecurityIdentity;
 import io.smallrye.mutiny.Uni;
 
@@ -43,6 +44,11 @@ public class CurrentUserResource {
     @Path("/current-user")
     @Produces(MediaType.APPLICATION_JSON)
     public Uni<Response> userDetails() {
+        if (securityIdentity.isAnonymous()) {
+            return Uni.createFrom().failure(new UnauthorizedException("Unauthorized"));
+        }
+
+        System.out.println("----" + securityIdentity.getPrincipal().getName());
         String username = securityIdentity.getPrincipal().getName();
         return userService.findByUsername(username)
             .flatMap(user -> {
