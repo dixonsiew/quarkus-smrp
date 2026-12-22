@@ -12,9 +12,7 @@ import org.smrp.dtos.CommonSetupDto;
 import org.smrp.dtos.KeywordDto;
 import org.smrp.filters.Auth;
 import org.smrp.models.CommonSetup;
-import org.smrp.services.CommonSetupService;
 
-import io.quarkus.security.identity.SecurityIdentity;
 import io.smallrye.mutiny.Uni;
 
 import jakarta.validation.Valid;
@@ -37,8 +35,8 @@ import jakarta.ws.rs.core.Response;
 @Auth
 public class DiagItemTypeResource extends BaseSetupResource {
     
-    public DiagItemTypeResource(CommonSetupService commonSetupService, SecurityIdentity securityIdentity) {
-        super(securityIdentity, commonSetupService, "diag_item_type");
+    public DiagItemTypeResource() {
+        super("diag_item_type");
     }
 
     @GET 

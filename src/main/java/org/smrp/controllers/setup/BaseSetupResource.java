@@ -12,7 +12,7 @@ import org.smrp.services.CommonSetupService;
 
 import io.quarkus.security.identity.SecurityIdentity;
 import io.smallrye.mutiny.Uni;
-
+import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.core.Response;
@@ -20,13 +20,14 @@ import jakarta.ws.rs.core.Response;
 
 public abstract class BaseSetupResource {
     
-    private final SecurityIdentity securityIdentity;
-    private final CommonSetupService commonSetupService;
+    @Inject
+    SecurityIdentity securityIdentity;
+
+    @Inject
+    CommonSetupService commonSetupService;
     private final String table;
 
-    public BaseSetupResource(SecurityIdentity securityIdentity, CommonSetupService commonSetupService, String table) {
-        this.securityIdentity = securityIdentity;
-        this.commonSetupService = commonSetupService;
+    public BaseSetupResource(String table) {
         this.table = table;
     }
 

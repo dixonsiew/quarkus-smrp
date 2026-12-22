@@ -12,9 +12,7 @@ import org.smrp.dtos.CommonSetupDto;
 import org.smrp.dtos.KeywordDto;
 import org.smrp.filters.Auth;
 import org.smrp.models.CommonSetup;
-import org.smrp.services.CommonSetupService;
 
-import io.quarkus.security.identity.SecurityIdentity;
 import io.smallrye.mutiny.Uni;
 
 import jakarta.validation.Valid;
@@ -37,8 +35,8 @@ import jakarta.ws.rs.core.Response;
 @Auth
 public class ReferralResource extends BaseSetupResource {
     
-    public ReferralResource(CommonSetupService commonSetupService, SecurityIdentity securityIdentity) {
-        super(securityIdentity, commonSetupService, "referral");
+    public ReferralResource() {
+        super("referral");
     }
 
     @GET 
